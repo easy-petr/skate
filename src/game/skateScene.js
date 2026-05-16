@@ -11,14 +11,17 @@ export function createSkateScene(container) {
   camera.position.set(0, 2.3, 6);
 
   const board = createBoard();
-  const ramp = createRamp();
+  const park = createSchoolyardPark();
+  const sticker = createStickerBadge();
   const light = new THREE.DirectionalLight(0xffffff, 2.2);
-  const fill = new THREE.AmbientLight(0x7aa2ff, 1.6);
+  const fill = new THREE.AmbientLight(0x9fc7ff, 1.8);
 
   light.position.set(3, 5, 4);
-  scene.add(fill, light, ramp, board);
+  sticker.visible = false;
+  scene.add(fill, light, park, board, sticker);
 
   let actionKick = 0;
+  let runSpeed = 0.006;
   let frameId = 0;
   let disposed = false;
 
@@ -36,8 +39,9 @@ export function createSkateScene(container) {
       return;
     }
 
-    board.rotation.y += 0.01;
+    board.rotation.y += runSpeed;
     board.position.y = 0.28 + Math.sin(Date.now() * 0.004) * 0.08 + actionKick;
+    sticker.rotation.z += 0.02;
     actionKick *= 0.9;
     renderer.render(scene, camera);
     frameId = window.requestAnimationFrame(animate);
@@ -49,22 +53,58 @@ export function createSkateScene(container) {
   animate();
 
   return {
-    reactToAction(action) {
-      if (action === ACTIONS.left) {
-        board.rotation.z += 0.12;
-      } else if (action === ACTIONS.right) {
-        board.rotation.z -= 0.12;
-      } else if (action === ACTIONS.push) {
+    reactToAction(action, state) {
+      if (action === ACTIONS.startRun) {
+        runSpeed = 0.025;
+        sticker.visible = false;
+        board.scale.set(1, 1, 1);
         actionKick = 0.18;
-      } else if (action === ACTIONS.trick) {
+      } else if (action === ACTIONS.chargeJump) {
+        if (!state?.jumpCharged) {
+          return;
+        }
+
+        board.scale.set(1.08, 0.92, 1.08);
+        actionKick = -0.04;
+      } else if (action === ACTIONS.releaseJump) {
+        if (!state?.airborne) {
+          return;
+        }
+
+        board.scale.set(1, 1, 1);
+        actionKick = 0.42;
+      } else if (action === ACTIONS.performTrick) {
+        if (!state?.trickPerformed) {
+          return;
+        }
+
         board.rotation.x += Math.PI * 0.5;
         actionKick = 0.38;
+      } else if (action === ACTIONS.land) {
+        if (state?.phase !== 'running' && state?.phase !== 'finished') {
+          return;
+        }
+
+        board.scale.set(1, 1, 1);
+        board.rotation.z *= 0.3;
+        actionKick = -0.03;
+        if (state?.rewardText) {
+          sticker.visible = true;
+        }
       }
     },
     dispose() {
       disposed = true;
       window.cancelAnimationFrame(frameId);
       observer.disconnect();
+      scene.traverse((object) => {
+        object.geometry?.dispose();
+        if (Array.isArray(object.material)) {
+          object.material.forEach((material) => material.dispose());
+        } else {
+          object.material?.dispose();
+        }
+      });
       renderer.dispose();
       container.replaceChildren();
     },
@@ -99,21 +139,36 @@ function createBoard() {
   return group;
 }
 
-function createRamp() {
+function createSchoolyardPark() {
   const group = new THREE.Group();
   const ground = new THREE.Mesh(
-    new THREE.BoxGeometry(5.2, 0.12, 2.6),
-    new THREE.MeshStandardMaterial({ color: 0x26314d, roughness: 0.8 }),
+    new THREE.BoxGeometry(5.6, 0.12, 2.9),
+    new THREE.MeshStandardMaterial({ color: 0x43506b, roughness: 0.85 }),
   );
   const rail = new THREE.Mesh(
     new THREE.CylinderGeometry(0.04, 0.04, 3.4, 24),
-    new THREE.MeshStandardMaterial({ color: 0x8fb3ff, metalness: 0.6, roughness: 0.25 }),
+    new THREE.MeshStandardMaterial({ color: 0xffd166, metalness: 0.35, roughness: 0.25 }),
+  );
+  const cone = new THREE.Mesh(
+    new THREE.ConeGeometry(0.18, 0.42, 24),
+    new THREE.MeshStandardMaterial({ color: 0xff7a59, roughness: 0.55 }),
   );
 
   ground.position.y = -0.22;
   rail.rotation.z = Math.PI / 2;
   rail.position.set(0, 0.08, -0.9);
-  group.add(ground, rail);
+  cone.position.set(-2, 0.05, 0.95);
+  group.add(ground, rail, cone);
 
   return group;
+}
+
+function createStickerBadge() {
+  const badge = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.48, 0.48, 0.08, 6),
+    new THREE.MeshStandardMaterial({ color: 0xfff275, roughness: 0.35 }),
+  );
+  badge.position.set(1.95, 1.35, 0);
+  badge.rotation.x = Math.PI / 2;
+  return badge;
 }
