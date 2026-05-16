@@ -1,0 +1,174 @@
+:root {
+  color: #f7fbff;
+  background: #0d1324;
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  font-synthesis: none;
+  line-height: 1.5;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(circle at top left, rgba(62, 211, 255, 0.25), transparent 32rem),
+    linear-gradient(135deg, #0d1324 0%, #151a33 48%, #22152e 100%);
+}
+
+button {
+  border: 0;
+  border-radius: 999px;
+  padding: 0.85rem 1.1rem;
+  color: #06101b;
+  background: #7ef9c2;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.shell {
+  width: min(1120px, calc(100vw - 2rem));
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 2rem 0;
+  display: grid;
+  gap: 1.5rem;
+  align-content: center;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(320px, 1.05fr);
+  gap: clamp(1rem, 4vw, 3rem);
+  align-items: center;
+}
+
+.copy,
+.scene-card,
+.touch-controls {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 1.75rem;
+  background: rgba(10, 15, 31, 0.72);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(18px);
+}
+
+.copy {
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+.eyebrow {
+  margin: 0 0 0.75rem;
+  color: #7ef9c2;
+  font-size: 0.82rem;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+h1 {
+  max-width: 9ch;
+  margin: 0;
+  font-size: clamp(3rem, 11vw, 7.5rem);
+  line-height: 0.85;
+  letter-spacing: -0.08em;
+}
+
+.summary {
+  max-width: 34rem;
+  margin: 1.4rem 0 0;
+  color: #c8d6ea;
+  font-size: clamp(1rem, 2.6vw, 1.25rem);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 1.5rem 0 0;
+}
+
+.stats div {
+  border-radius: 1rem;
+  padding: 0.85rem;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.stats dt {
+  color: #9eb2d0;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.stats dd {
+  margin: 0.2rem 0 0;
+  font-size: 1.4rem;
+  font-weight: 900;
+}
+
+.scene-card {
+  overflow: hidden;
+}
+
+.scene {
+  width: 100%;
+  min-height: clamp(320px, 52vw, 560px);
+}
+
+.scene canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hint {
+  margin: 0;
+  padding: 0.9rem 1.1rem 1.1rem;
+  color: #b5c4dc;
+  font-size: 0.92rem;
+}
+
+.touch-controls {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding: 0.75rem;
+}
+
+@media (max-width: 780px) {
+  .shell {
+    width: min(100% - 1rem, 560px);
+    padding: 0.5rem 0;
+  }
+
+  .hero {
+    grid-template-columns: 1fr;
+  }
+
+  .copy,
+  .scene-card,
+  .touch-controls {
+    border-radius: 1.2rem;
+  }
+
+  .touch-controls {
+    position: sticky;
+    bottom: 0.5rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    z-index: 10;
+  }
+}
